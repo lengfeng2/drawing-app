@@ -6,21 +6,21 @@ import {
   Copy, 
   Clock, 
   Plus,
-  FlowChart2,
   GitBranch,
   Network,
   BarChart3,
-  TreePine
+  Workflow,
+  Brain
 } from 'lucide-react';
 import { useAppStore } from '@/store/appStore';
 import { Diagram, DiagramType } from '@/types';
 
 const diagramTypeIcons: Record<DiagramType, React.ReactNode> = {
-  flowchart: <FlowChart2 className="w-4 h-4" />,
+  flowchart: <Workflow className="w-4 h-4" />,
   sequence: <GitBranch className="w-4 h-4" />,
   network: <Network className="w-4 h-4" />,
   gantt: <BarChart3 className="w-4 h-4" />,
-  mindmap: <TreePine className="w-4 h-4" />,
+  mindmap: <Brain className="w-4 h-4" />,
 };
 
 const diagramTypeLabels: Record<DiagramType, string> = {

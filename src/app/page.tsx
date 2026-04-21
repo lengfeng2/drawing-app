@@ -7,7 +7,7 @@ import CodeEditor from '@/components/CodeEditor';
 import DrawingCanvas from '@/components/DrawingCanvas';
 import AIChatPanel from '@/components/AIChatPanel';
 import { useAppStore } from '@/store/appStore';
-import { Panes, Sparkles } from 'lucide-react';
+import { Layout, Sparkles } from 'lucide-react';
 
 export default function Home() {
   const [isEditorCollapsed, setIsEditorCollapsed] = useState(false);
@@ -37,7 +37,7 @@ export default function Home() {
           <div className="max-w-2xl w-full mx-4 text-center">
             <div className="mb-8">
               <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-primary-400 to-primary-600 rounded-2xl mb-6 shadow-lg">
-                <Panes className="w-10 h-10 text-white" />
+                <Layout className="w-10 h-10 text-white" />
               </div>
               <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
                 智能绘图应用
@@ -52,7 +52,7 @@ export default function Home() {
               <div className="p-5 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 text-left">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-                    <Panes className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                    <Layout className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                   </div>
                   <h3 className="font-semibold text-gray-900 dark:text-white">
                     多类型图表
@@ -85,7 +85,7 @@ export default function Home() {
               }}
               className="inline-flex items-center gap-2 px-8 py-3.5 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl shadow-lg shadow-primary-500/30 transition-all hover:shadow-xl hover:shadow-primary-500/40"
             >
-              <Panes className="w-5 h-5" />
+              <Layout className="w-5 h-5" />
               开始创建图表
             </button>
           </div>

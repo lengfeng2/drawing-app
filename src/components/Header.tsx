@@ -8,8 +8,7 @@ import {
   Upload, 
   Save, 
   Settings,
-  PanelRight,
-  Panes
+  Layout
 } from 'lucide-react';
 import { useAppStore } from '@/store/appStore';
 import { DiagramType } from '@/types';
@@ -76,7 +75,7 @@ export default function Header() {
         </button>
         
         <div className="flex items-center gap-2">
-          <Panes className="w-6 h-6 text-primary-400" />
+          <Layout className="w-6 h-6 text-primary-400" />
           <h1 className="text-lg font-semibold">智能绘图</h1>
         </div>
 
