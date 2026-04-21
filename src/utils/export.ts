@@ -1,5 +1,6 @@
 import { Diagram } from '@/types';
 import { toPng, toSvg } from 'html-to-image';
+import jsPDF from 'jspdf';
 
 export async function exportDiagram(
   diagram: Diagram,
@@ -62,34 +63,46 @@ async function exportAsPDF(element: HTMLElement, filename: string): Promise<void
     backgroundColor: '#ffffff',
     pixelRatio: 2,
     cacheBust: true,
+    style: {
+      transform: 'scale(1)',
+    },
   });
 
   const img = new Image();
-  img.onload = () => {
-    const canvas = document.createElement('canvas');
-    const pdfWidth = img.width;
-    const pdfHeight = img.height;
+  img.crossOrigin = 'anonymous';
+  
+  return new Promise((resolve, reject) => {
+    img.onload = () => {
+      try {
+        const imgWidth = img.width;
+        const imgHeight = img.height;
+        
+        const pageWidth = imgWidth + 40;
+        const pageHeight = imgHeight + 40;
+        
+        const pdf = new jsPDF({
+          orientation: imgWidth > imgHeight ? 'landscape' : 'portrait',
+          unit: 'px',
+          format: [pageWidth, pageHeight],
+        });
+        
+        const xOffset = 20;
+        const yOffset = 20;
+        
+        pdf.addImage(img, 'PNG', xOffset, yOffset, imgWidth, imgHeight);
+        pdf.save(`${filename}.pdf`);
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    };
     
-    canvas.width = pdfWidth;
-    canvas.height = pdfHeight;
+    img.onerror = () => {
+      reject(new Error('图片加载失败'));
+    };
     
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, pdfWidth, pdfHeight);
-      ctx.drawImage(img, 0, 0);
-      
-      const pdfDataUrl = canvas.toDataURL('image/png');
-      
-      const link = document.createElement('a');
-      link.href = pdfDataUrl;
-      link.download = `${filename}.png`;
-      link.click();
-      
-      alert('提示：PDF 导出暂不可用，已导出为 PNG 格式。如需完整 PDF 支持，请安装 jspdf 库。');
-    }
-  };
-  img.src = dataUrl;
+    img.src = dataUrl;
+  });
 }
 
 function downloadFile(url: string, filename: string, mimeType: string): void {

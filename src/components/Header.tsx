@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { 
   Menu, 
   FileText, 
@@ -11,7 +11,7 @@ import {
   Layout
 } from 'lucide-react';
 import { useAppStore } from '@/store/appStore';
-import { DiagramType } from '@/types';
+import { Diagram, DiagramType } from '@/types';
 import { exportDiagram } from '@/utils/export';
 
 const diagramTypes: { type: DiagramType; label: string; icon: string }[] = [
@@ -22,9 +22,19 @@ const diagramTypes: { type: DiagramType; label: string; icon: string }[] = [
   { type: 'mindmap', label: '思维导图', icon: '✿' },
 ];
 
+function detectDiagramType(code: string): DiagramType {
+  const lowerCode = code.toLowerCase();
+  if (lowerCode.includes('sequencediagram')) return 'sequence';
+  if (lowerCode.includes('gantt')) return 'gantt';
+  if (lowerCode.includes('mindmap')) return 'mindmap';
+  if (lowerCode.includes('network') || lowerCode.includes('subgraph')) return 'network';
+  return 'flowchart';
+}
+
 export default function Header() {
   const [fileMenuOpen, setFileMenuOpen] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const { 
     currentDiagram, 
@@ -32,7 +42,8 @@ export default function Header() {
     diagrams,
     setIsSidebarOpen,
     isSidebarOpen,
-    updateDiagram
+    updateDiagram,
+    setCurrentDiagram
   } = useAppStore();
 
   const handleNewDiagram = (type: DiagramType) => {
@@ -53,6 +64,74 @@ export default function Header() {
     }
   };
 
+  const handleOpenFileClick = () => {
+    setFileMenuOpen(false);
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    
+    reader.onload = (event) => {
+      try {
+        const content = event.target?.result as string;
+        
+        if (file.name.endsWith('.diag') || file.name.endsWith('.json')) {
+          const diagram: Diagram = JSON.parse(content);
+          
+          const newDiagram: Diagram = {
+            ...diagram,
+            id: Date.now().toString(),
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          
+          setCurrentDiagram(newDiagram);
+          
+          useAppStore.setState((state) => ({
+            diagrams: [...state.diagrams, newDiagram],
+            currentDiagram: newDiagram,
+          }));
+        } 
+        else if (file.name.endsWith('.mmd') || file.name.endsWith('.txt')) {
+          const type = detectDiagramType(content);
+          const name = file.name.replace(/\.(mmd|txt)$/, '');
+          
+          const newDiagram: Diagram = {
+            id: Date.now().toString(),
+            name: name || '导入的图表',
+            type,
+            code: content,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          
+          useAppStore.setState((state) => ({
+            diagrams: [...state.diagrams, newDiagram],
+            currentDiagram: newDiagram,
+          }));
+        } 
+        else {
+          alert('不支持的文件格式。请使用 .diag, .json, .mmd 或 .txt 文件');
+        }
+      } catch (error) {
+        console.error('文件解析失败:', error);
+        alert('文件解析失败，请检查文件格式');
+      }
+    };
+    
+    reader.readAsText(file);
+    
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
   const handleExport = async (format: 'png' | 'svg' | 'pdf') => {
     if (!currentDiagram) return;
     try {
@@ -66,6 +145,14 @@ export default function Header() {
 
   return (
     <header className="h-14 bg-gray-900 text-white flex items-center justify-between px-4 border-b border-gray-700">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".diag,.json,.mmd,.txt"
+        onChange={handleFileSelect}
+        className="hidden"
+      />
+      
       <div className="flex items-center gap-4">
         <button
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
@@ -126,6 +213,7 @@ export default function Header() {
                   </button>
                   
                   <button
+                    onClick={handleOpenFileClick}
                     className="w-full flex items-center gap-3 px-3 py-2 hover:bg-gray-700 text-sm"
                   >
                     <Upload className="w-4 h-4" />
